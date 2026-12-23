@@ -13,18 +13,19 @@ export interface Command {
 
 export type CommandRunner = (command: Command) => Promise<void>;
 
-function adminHash(args: string[]): string | undefined {
+function contextValues(args: string[], name: string): string[] {
+  const values: string[] = [];
   for (let index = 0; index < args.length; index++) {
     const arg = args[index]!;
     if (arg === "-c" || arg === "--context") {
       const context = args[index + 1];
-      if (context?.startsWith("admin-hash=")) return context.slice("admin-hash=".length) || undefined;
+      if (context?.startsWith(`${name}=`)) values.push(context.slice(name.length + 1));
     }
-    for (const prefix of ["-c=admin-hash=", "--context=admin-hash="]) {
-      if (arg.startsWith(prefix)) return arg.slice(prefix.length) || undefined;
+    for (const prefix of [`-c=${name}=`, `--context=${name}=`]) {
+      if (arg.startsWith(prefix)) values.push(arg.slice(prefix.length));
     }
   }
-  return undefined;
+  return values;
 }
 
 function runCommand(command: Command): Promise<void> {
@@ -47,9 +48,20 @@ export async function runRelease(deployArgs: string[], run: CommandRunner = runC
   await run({ command: "npm", args: ["run", "typecheck"], cwd: repoRoot });
   await run({ command: "npm", args: ["run", "check:profiles"], cwd: repoRoot });
 
-  if (!adminHash(deployArgs)) {
+  const adminHashes = contextValues(deployArgs, "admin-hash");
+  if (adminHashes.length === 0) {
     throw new Error("admin-hash is required; run npm run release -- -c admin-hash=...");
   }
+  if (adminHashes.length !== 1 || !/^[0-9a-f]{64}$/.test(adminHashes[0]!)) {
+    throw new Error(
+      "admin-hash must be supplied exactly once as a 64-character lowercase SHA-256 hexadecimal digest",
+    );
+  }
+  const domains = contextValues(deployArgs, "domain");
+  if (domains.length > 1 || (domains.length === 1 && !domains[0])) {
+    throw new Error("domain must be supplied at most once with a non-empty value");
+  }
+  const liveUrl = `https://${domains[0] ?? "boothub.dev"}`;
 
   await run({
     command: "cdk",
@@ -58,7 +70,7 @@ export async function runRelease(deployArgs: string[], run: CommandRunner = runC
   });
   await run({
     command: "npm",
-    args: ["run", "check:profiles", "--", "--live", "https://boothub.dev"],
+    args: ["run", "check:profiles", "--", "--live", liveUrl],
     cwd: repoRoot,
   });
 }

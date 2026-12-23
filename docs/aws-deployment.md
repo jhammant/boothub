@@ -48,15 +48,18 @@ cd infra
 npx cdk bootstrap aws://ACCOUNT/us-east-1
 ```
 
-Run every release from the repository root, supplying the current administrator token hash:
+Run every release from the repository root. Set `ADMIN_HASH` to the current
+administrator token's 64-character lowercase SHA-256 hexadecimal digest:
 
 ```bash
-npm run release -- -c admin-hash=YOUR_ADMIN_HASH
+npm run release -- -c admin-hash="$ADMIN_HASH"
 ```
 
-The release command runs the tests, type check and local profile check. It stops if
-`admin-hash` is missing, deploys the CDK stack, then checks every built-in profile,
-preset and referenced file on `https://boothub.dev`. A failed check stops the release.
+The release command runs the tests, type check and local profile check. It stops unless
+exactly one valid `admin-hash` is supplied, deploys the CDK stack, then checks every
+built-in profile, advertised address, preset and referenced file on
+`https://boothub.dev`. A failed check stops the release. For a self-hosted copy, add
+`-c domain=example.com`; the live check uses that domain too.
 
 To run only the local or live profile check:
 

@@ -79,11 +79,12 @@ curl http://localhost:8788/jhammant     # against the live GitHub repo
 ## Release
 
 ```bash
-npm run release -- -c admin-hash=YOUR_ADMIN_HASH
+npm run release -- -c admin-hash="$ADMIN_HASH"
 ```
 
+Set `ADMIN_HASH` to the current token's lowercase SHA-256 hexadecimal digest.
 This runs the tests, type check and profile checks before and after deployment.
-See `docs/aws-deployment.md` for first-time setup, the full topology and cost notes.
+See `docs/aws-deployment.md` for first-time setup, custom domains, the full topology and cost notes.
 
 ## Repos
 
