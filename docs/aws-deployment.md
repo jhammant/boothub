@@ -39,32 +39,36 @@ All in `us-east-1` (CloudFront cert region).
 | DynamoDB `boothub-swarm-notes` | Notes index |
 | S3 bucket `boothub-swarm-bodies` | Notes >16KB |
 
-## Deploy
+## Release
+
+Bootstrap once per account and region:
 
 ```bash
-# Once per account/region:
-npx cdk bootstrap aws://ACCOUNT/us-east-1
-
-# Each deploy:
 cd infra
-npx cdk deploy --require-approval never
+npx cdk bootstrap aws://ACCOUNT/us-east-1
 ```
 
-CDK will:
-1. Build/bundle the Lambda code (esbuild).
-2. Create or update all resources.
-3. Validate the ACM cert via Route53 (auto, ~1–5 min first time).
-4. Wait for CloudFront propagation (~10–20 min first time).
+Run every release from the repository root. Set `ADMIN_HASH` to the current
+administrator token's 64-character lowercase SHA-256 hexadecimal digest:
 
-## CI/CD
+```bash
+npm run release -- -c admin-hash="$ADMIN_HASH"
+```
 
-`.github/workflows/deploy.yml` runs on push to `main`:
+The release command runs the tests, type check and local profile check. It stops unless
+exactly one valid `admin-hash` is supplied, deploys the CDK stack, then checks every
+built-in profile, advertised address, preset and referenced file on
+`https://boothub.dev`. A failed check stops the release. For a self-hosted copy, add
+`-c domain=example.com`; the live check uses that domain too.
 
-1. Assumes `AWS_DEPLOY_ROLE_ARN` via OIDC (no long-lived AWS keys).
-2. `npm ci`.
-3. `npx cdk deploy --require-approval never`.
+To run only the local or live profile check:
 
-Set up the OIDC trust in IAM: `boothub-deploy` role assumable by `repo:jhammant/boothub:ref:refs/heads/main`.
+```bash
+npm run check:profiles
+npm run check:profiles -- --live https://boothub.dev
+```
+
+The live check spaces requests one second apart.
 
 ## Cost
 

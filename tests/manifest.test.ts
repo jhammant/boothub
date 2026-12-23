@@ -219,6 +219,16 @@ describe("builtin profiles", () => {
     expect(capturedUrl).toBe("https://boothub.dev/_assets/profiles/starter/MANIFEST.md");
     expect(capturedUrl).not.toMatch(/raw\.githubusercontent\.com/);
   });
+
+  it.each([403, 404])("reports an unavailable builtin clearly when storage returns %i", async (status) => {
+    const fakeFetch = async () => new Response("access denied", { status });
+    await expect(
+      renderProfile({ user: "team-duo", fetch: fakeFetch as typeof globalThis.fetch }),
+    ).rejects.toMatchObject({
+      status: 503,
+      message: 'builtin profile "team-duo" isn\'t available right now',
+    });
+  });
 });
 
 const BUILTIN_NAMES = ["starter", "team-duo", "team-quad", "stack-typescript", "stack-python", "stack-rust", "moltup-agent"] as const;

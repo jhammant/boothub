@@ -26,8 +26,8 @@ export async function fetchProfileManifest(opts: FetchProfileOptions): Promise<s
   if (BUILTIN_PROFILES.has(opts.user)) {
     const url = builtinManifestUrl(opts.user);
     const res = await fetcher(url, { headers: { "User-Agent": "boothub-renderer/0.1" } });
-    if (res.status === 404) {
-      throw new ManifestError(`builtin profile "${opts.user}" not deployed (S3 404)`, 404);
+    if (res.status === 403 || res.status === 404) {
+      throw new ManifestError(`builtin profile "${opts.user}" isn't available right now`, 503);
     }
     if (!res.ok) {
       throw new ManifestError(`builtin manifest fetch failed: HTTP ${res.status}`, 502);

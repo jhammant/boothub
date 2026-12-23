@@ -76,15 +76,15 @@ npm run dev:lambda                      # local manifest endpoint on :8788
 curl http://localhost:8788/jhammant     # against the live GitHub repo
 ```
 
-## Deploy your own copy
+## Release
 
 ```bash
-cd infra
-npx cdk bootstrap aws://ACCOUNT/us-east-1
-npx cdk deploy --require-approval never
+npm run release -- -c admin-hash="$ADMIN_HASH"
 ```
 
-See `docs/aws-deployment.md` for the full topology + cost notes (<$1/month idle).
+Set `ADMIN_HASH` to the current token's lowercase SHA-256 hexadecimal digest.
+This runs the tests, type check and profile checks before and after deployment.
+See `docs/aws-deployment.md` for first-time setup, custom domains, the full topology and cost notes.
 
 ## Repos
 

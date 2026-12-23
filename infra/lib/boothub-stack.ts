@@ -49,6 +49,7 @@ export class BoothubStack extends Stack {
     new BucketDeployment(this, "StaticDeploy", {
       sources: [Source.asset(join(root, "static"))],
       destinationBucket: staticBucket,
+      prune: false,
     });
 
     new BucketDeployment(this, "ProfilesDeploy", {
