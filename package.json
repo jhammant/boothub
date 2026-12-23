@@ -11,6 +11,8 @@
     "dev:lambda": "tsx lambda/dev-server.ts",
     "validate": "tsx tools/validate.ts",
     "render": "tsx tools/render.ts",
+    "check:profiles": "tsx tools/check-profiles.ts",
+    "release": "tsx tools/release.ts",
     "typecheck": "tsc --noEmit",
     "cdk": "cd infra && cdk"
   },
